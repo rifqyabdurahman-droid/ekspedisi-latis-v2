@@ -389,7 +389,7 @@ function viewDetail({ slug }) {
 function viewTips() {
   const root = el(`
     <section class="view v-tips" aria-label="Tips Scan Kartu">
-      <img class="tips-bg" src="assets/scan/tips-bg.png" alt="" aria-hidden="true">
+      <img class="tips-bg" src="assets/ar-cards/dwarapala-2.png" alt="" aria-hidden="true">
       <div class="tips-shade"></div>
       <div class="bokeh b3"></div>
       <div class="bokeh b4"></div>
@@ -409,7 +409,7 @@ function viewTips() {
         <p class="tips-sub">Posisikan seluruh kartu di dalam bingkai</p>
 
         <div class="guide">
-          <img class="guide-card" src="assets/scan/guide-card.png" alt="Contoh posisi kartu artefak">
+          <img class="guide-card" src="assets/ar-cards/dwarapala-2.png" alt="Contoh posisi kartu artefak">
           <i class="corner tl"></i>
           <i class="corner tr"></i>
           <i class="corner bl"></i>
