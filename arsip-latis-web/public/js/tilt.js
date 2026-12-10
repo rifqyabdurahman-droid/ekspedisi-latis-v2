@@ -6,12 +6,18 @@
      0.6s cubic-bezier(1, -0.697, 0, 1.779) sesuai prototype Figma)
    ========================================================= */
 
-export function tiltable(el, { max = 20, flippable = false, flipEl = null, lockTouch = false } = {}) {
+export function tiltable(el, { max = 20, flippable = false, flipEl = null, lockTouch = false, onFlip = null } = {}) {
   let startX = 0;
   let startY = 0;
   let active = false;
   let moved = false;
   let lastDx = 0;
+
+  const doFlip = () => {
+    if (!flippable || !flipEl) return;
+    const isBack = flipEl.classList.toggle('is-back');
+    onFlip?.(isBack);
+  };
 
   const applyTilt = (rx, ry, ms) => {
     el.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none';
@@ -45,9 +51,7 @@ export function tiltable(el, { max = 20, flippable = false, flipEl = null, lockT
     applyTilt(0, 0, 380);
 
     // Figma prototype ON_DRAG: flip kartu depan <-> belakang jika geser horizontal > 55px
-    if (flippable && flipEl && Math.abs(lastDx) > 55) {
-      flipEl.classList.toggle('is-back');
-    }
+    if (Math.abs(lastDx) > 55) doFlip();
   };
 
   const onClick = (e) => {
@@ -56,9 +60,7 @@ export function tiltable(el, { max = 20, flippable = false, flipEl = null, lockT
       e.stopPropagation();
       return;
     }
-    if (flippable && flipEl) {
-      flipEl.classList.toggle('is-back');
-    }
+    doFlip();
   };
 
   el.style.touchAction = lockTouch ? 'none' : 'pan-y';

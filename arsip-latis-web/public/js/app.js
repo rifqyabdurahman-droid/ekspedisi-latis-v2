@@ -13,6 +13,20 @@
 
 import { ARTEFAK, KATEGORI, LANGKAH, AR_TARGETS, DEFAULT_RECENT_SEARCHES, bySlug, arTargetBySlug } from './data.js';
 import { tiltable } from './tilt.js';
+import {
+  initAudioUnlock,
+  playCardReveal,
+  playHasilAppear,
+  playCardFlip,
+  playARLocked,
+  playScanStart,
+  playShutter,
+  playErrorToast,
+  playLike,
+  playUiTap
+} from './sfx.js';
+
+initAudioUnlock();
 
 const app = document.getElementById('app');
 const stage = document.getElementById('stage');
@@ -172,6 +186,7 @@ function viewKoleksi({ cat }) {
     }
     const tab = e.target.closest('.tab');
     if (tab) {
+      playUiTap();
       memo.cat = tab.dataset.cat;
       history.replaceState(null, '', `#/koleksi/${memo.cat}`);
       paint();
@@ -357,10 +372,18 @@ function viewDetail({ slug }) {
   `);
 
   const flipEl = root.querySelector('.flip-in');
-  const stopTilt = tiltable(root.querySelector('.d-card'), { max: 20, flippable: true, flipEl });
+  const stopTilt = tiltable(root.querySelector('.d-card'), {
+    max: 20,
+    flippable: true,
+    flipEl,
+    onFlip: (isBack) => playCardFlip(isBack)
+  });
 
   // Prototype Figma: AFTER_TIMEOUT 0.05s -> Smart Animate 0.6s (balik belakang -> depan)
-  const flipTimer = setTimeout(() => flipEl.classList.remove('is-back'), 60);
+  const flipTimer = setTimeout(() => {
+    flipEl.classList.remove('is-back');
+    playCardFlip(false);
+  }, 60);
 
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
@@ -368,6 +391,7 @@ function viewDetail({ slug }) {
     if (b.dataset.act === 'back') go(`#/koleksi/${memo.cat}`);
     if (b.dataset.act === 'fav') {
       isFav = toggleFavorite(a.slug);
+      playLike(isFav);
       b.setAttribute('aria-pressed', isFav);
       b.querySelector('img').src = `assets/icons/${isFav ? 'heart-on' : 'heart-off'}.svg`;
     }
@@ -429,7 +453,10 @@ function viewTips() {
 
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
-    if (b) go(b.dataset.go);
+    if (b) {
+      if (b.dataset.go === '#/scan/kamera') playScanStart();
+      go(b.dataset.go);
+    }
   });
 
   return { el: root, nav: null };
@@ -553,6 +580,7 @@ function viewKamera() {
             ? `${item.nama} terdeteksi · 3D AR aktif`
             : 'Kartu terdeteksi · 3D AR aktif';
           root.classList.add('locked');
+          playARLocked();
         },
         onLost: () => {
           root.classList.remove('locked');
@@ -598,9 +626,13 @@ function viewKamera() {
       boot();
     } else if (b.dataset.act === 'identify') {
       const slug = ar?.tracked;
-      if (slug) return go(`#/scan/reveal/${slug}`);
+      if (slug) {
+        playShutter();
+        return go(`#/scan/reveal/${slug}`);
+      }
 
       // Figma Prototype: Dissolve 0.3s ease-out overlay "Kartu tidak teridentifikasi"
+      playErrorToast();
       toast.classList.add('on');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('on'), 1800);
@@ -663,6 +695,9 @@ function viewReveal({ slug }) {
     </section>
   `);
 
+  // Efek suara reveal 4.6 dtk (sinkron dengan animasi gradient, spin 3D, aura & bintang)
+  const stopRevealSfx = playCardReveal(t.jenis);
+
   // Figma prototype: AFTER_DELAY 4.6s -> Scan Hasil (ketuk untuk lanjut cepat)
   const timer = setTimeout(() => go(`#/scan/hasil/${t.slug}`), 4600);
   root.addEventListener('click', () => go(`#/scan/hasil/${t.slug}`));
@@ -670,7 +705,10 @@ function viewReveal({ slug }) {
   return {
     el: root,
     nav: null,
-    destroy() { clearTimeout(timer); }
+    destroy() {
+      clearTimeout(timer);
+      stopRevealSfx();
+    }
   };
 }
 
@@ -728,18 +766,30 @@ function viewHasil({ slug }) {
 
   const cardEl = root.querySelector('.hasil-card');
   const flipEl = root.querySelector('.flip-in');
-  const stopTilt = tiltable(cardEl, { max: 24, flippable: true, flipEl, lockTouch: true });
+  const stopTilt = tiltable(cardEl, {
+    max: 24,
+    flippable: true,
+    flipEl,
+    lockTouch: true,
+    onFlip: (isBack) => playCardFlip(isBack)
+  });
+
+  playHasilAppear();
 
   cardEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      flipEl.classList.toggle('is-back');
+      const isBack = flipEl.classList.toggle('is-back');
+      playCardFlip(isBack);
     }
   });
 
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
-    if (b) go(b.dataset.go);
+    if (b) {
+      if (b.dataset.go === '#/scan/kamera') playScanStart();
+      go(b.dataset.go);
+    }
   });
 
   return {
@@ -837,6 +887,7 @@ function viewCaraMain({ n }) {
   const step = (delta) => {
     const next = cur + delta;
     if (next < 1) return;
+    playUiTap();
     if (next > total) return go('#/scan');
     history.replaceState(null, '', `#/cara-main/${next}`);
     show(next);
@@ -849,6 +900,7 @@ function viewCaraMain({ n }) {
     if (b.dataset.act === 'prev') step(-1);
     if (b.classList.contains('dot')) {
       const i = +b.dataset.i;
+      if (i !== cur) playUiTap();
       history.replaceState(null, '', `#/cara-main/${i}`);
       show(i);
     }
