@@ -239,11 +239,122 @@ export const LANGKAH = [
 ];
 
 /* ---------- Pemetaan target MindAR (targets/targets.mind) ----------
-   targets.mind memuat urutan target kartu artefak Anda.
-   Index 0 -> Arca Dwarapala (menampilkan model 3D .glb di atas kartu).
-   Index 1 -> Arca Nandiswara (jika belum ada .glb, menampilkan kartu 3D melayang).
-   Tukar slug / tambahkan path `model` jika Anda menambah model .glb baru. */
+   Urutan index 0..8 persis sesuai urutan kompilasi MindAR Compiler:
+     0: Dwarapala 1   | 1: Dwarapala 2  | 2: Mahakala     | 3: Nandiswara
+     4: Arkeolog      | 5: Arkeometris  | 6: Konservator  | 7: Kurator
+     8: Sejarawan
+   Setiap kartu memiliki model 3D .glb, desain kartu depan/belakang AR
+   sesuai Figma (Asset Kartu marker AR & Animasi AR Identifikasi Kartu),
+   serta warna aksen cincin AR masing-masing. */
 export const AR_TARGETS = [
-  { index: 0, slug: 'dwarapala', model: 'models/Arca_Dwarapala_1.glb' },
-  { index: 1, slug: 'nandiswara', model: null }
+  {
+    index: 0,
+    slug: 'dwarapala-1',
+    nama: 'Dwarapala',
+    jenis: 'Adhiluhung',
+    subjudul: 'Kartu Adhiluhung · 10 Poin',
+    front: 'assets/ar-cards/dwarapala-1.png',
+    back: 'assets/ar-cards/back-arca.png',
+    model: 'models/dwarapala-1.glb',
+    theme: 'gold',
+    ringColor: 0xefbd77
+  },
+  {
+    index: 1,
+    slug: 'dwarapala-2',
+    nama: 'Dwarapala',
+    jenis: 'Adhiluhung',
+    subjudul: 'Kartu Adhiluhung · 10 Poin',
+    front: 'assets/ar-cards/dwarapala-2.png',
+    back: 'assets/ar-cards/back-arca.png',
+    model: 'models/dwarapala-2.glb',
+    theme: 'gold',
+    ringColor: 0xefbd77
+  },
+  {
+    index: 2,
+    slug: 'mahakala',
+    nama: 'Mahakala',
+    jenis: 'Adhiluhung',
+    subjudul: 'Kartu Adhiluhung · 10 Poin',
+    front: 'assets/ar-cards/mahakala.png',
+    back: 'assets/ar-cards/back-arca.png',
+    model: 'models/mahakala.glb',
+    theme: 'gold',
+    ringColor: 0xefbd77
+  },
+  {
+    index: 3,
+    slug: 'nandiswara',
+    nama: 'Nandiswara',
+    jenis: 'Adhiluhung',
+    subjudul: 'Kartu Adhiluhung · 10 Poin',
+    front: 'assets/ar-cards/nandiswara.png',
+    back: 'assets/ar-cards/back-arca.png',
+    model: 'models/nandiswara.glb',
+    theme: 'gold',
+    ringColor: 0xefbd77
+  },
+  {
+    index: 4,
+    slug: 'arkeolog',
+    nama: 'Arkeolog',
+    jenis: 'Karakter',
+    subjudul: 'Kartu Karakter · Profesi',
+    front: 'assets/ar-cards/arkeolog.png',
+    back: 'assets/ar-cards/back-karakter.png',
+    model: 'models/arkeolog.glb',
+    theme: 'emerald',
+    ringColor: 0x59d2a8
+  },
+  {
+    index: 5,
+    slug: 'arkeometris',
+    nama: 'Arkeometris',
+    jenis: 'Karakter',
+    subjudul: 'Kartu Karakter · Profesi',
+    front: 'assets/ar-cards/arkeometris.png',
+    back: 'assets/ar-cards/back-karakter.png',
+    model: 'models/arkeometris.glb',
+    theme: 'crimson',
+    ringColor: 0xe05d6f
+  },
+  {
+    index: 6,
+    slug: 'konservator',
+    nama: 'Konservator',
+    jenis: 'Karakter',
+    subjudul: 'Kartu Karakter · Profesi',
+    front: 'assets/ar-cards/konservator.png',
+    back: 'assets/ar-cards/back-karakter.png',
+    model: 'models/konservator.glb',
+    theme: 'violet',
+    ringColor: 0xa97be8
+  },
+  {
+    index: 7,
+    slug: 'kurator',
+    nama: 'Kurator',
+    jenis: 'Karakter',
+    subjudul: 'Kartu Karakter · Profesi',
+    front: 'assets/ar-cards/kurator.png',
+    back: 'assets/ar-cards/back-karakter.png',
+    model: 'models/kurator.glb',
+    theme: 'amber',
+    ringColor: 0xd8b16a
+  },
+  {
+    index: 8,
+    slug: 'sejarawan',
+    nama: 'Sejarawan',
+    jenis: 'Karakter',
+    subjudul: 'Kartu Karakter · Profesi',
+    front: 'assets/ar-cards/sejarawan.png',
+    back: 'assets/ar-cards/back-karakter.png',
+    model: 'models/sejarawan.glb',
+    theme: 'cobalt',
+    ringColor: 0x5b7de8
+  }
 ];
+
+export const arTargetBySlug = (slug) => AR_TARGETS.find(t => t.slug === slug);

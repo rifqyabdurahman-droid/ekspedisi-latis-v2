@@ -1,8 +1,8 @@
 /* =========================================================
-   AR Kartu Artefak — MindAR (image tracking) + Three.js
-   Dimuat secara lazy hanya saat halaman kamera AR dibuka.
-   Menampilkan model 3D .glb (Arca_Dwarapala_1.glb) tepat di
-   atas kartu artefak secara real-time.
+   AR Kartu Artefak & Karakter — MindAR (image tracking) + Three.js
+   Mendukung 9 target kartu (4 Arca Adhiluhung + 5 Karakter Profesi).
+   Model 3D .glb dimuat secara lazy saat kartu terdeteksi agar kamera
+   langsung menyala instan tanpa menunggu seluruh model terunduh.
    ========================================================= */
 
 import * as THREE from 'three';
@@ -12,15 +12,15 @@ import { AR_TARGETS } from './data.js';
 
 const TARGET_SRC = 'targets/targets.mind';
 const MODEL_WIDTH = 0.85;          // lebar model relatif terhadap lebar kartu (kartu = 1 unit MindAR)
-const CARD_ASPECT = 2676 / 1911;   // rasio tinggi/lebar gambar target pada targets.mind
+const CARD_ASPECT = 503 / 359;     // rasio tinggi/lebar kartu marker AR
 
 /** Normalisasi bounding-box model 3D agar berdiri tegak di atas permukaan kartu. */
 function fitModel(root) {
   const box = new THREE.Box3().setFromObject(root);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const footprint = Math.max(size.x, size.z);
-  const scale = MODEL_WIDTH / (footprint || 1);
+  const maxDim = Math.max(size.x, size.z, size.y * 0.65);
+  const scale = MODEL_WIDTH / (maxDim || 1);
 
   const pivot = new THREE.Group();
   root.position.set(-center.x, -box.min.y, -center.z);
@@ -35,40 +35,92 @@ function fitModel(root) {
   return { stand, pivot, height: size.y * scale };
 }
 
-/** Membuat objek 3D untuk setiap target di targets.mind. */
-async function buildAnchorContent(cfg, gltfLoader, texLoader) {
+/** Membuat pedestal cincin bercahaya ringan yang langsung tampil saat kartu terkunci. */
+function createAnchorShell(cfg) {
   const group = new THREE.Group();
+  const ringGeo = new THREE.RingGeometry(0.42, 0.46, 48);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: cfg.ringColor ?? 0xefbd77,
+    transparent: true,
+    opacity: 0.78,
+    side: THREE.DoubleSide
+  });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.position.z = 0.005;
+  group.add(ring);
 
-  if (cfg.model) {
-    const gltf = await gltfLoader.loadAsync(cfg.model);
-    gltf.scene.traverse((child) => {
-      if (child.isMesh && child.material) {
-        child.castShadow = false;
-        child.receiveShadow = false;
-        if ('envMapIntensity' in child.material) {
-          child.material.envMapIntensity = 1.1;
+  const innerGeo = new THREE.RingGeometry(0.32, 0.34, 48);
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: cfg.ringColor ?? 0xefbd77,
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide
+  });
+  const innerRing = new THREE.Mesh(innerGeo, innerMat);
+  innerRing.position.z = 0.004;
+  group.add(innerRing);
+
+  group.userData = {
+    mode: 'loading',
+    ring,
+    innerRing,
+    pivot: null,
+    mixer: null,
+    modelAppear: 0
+  };
+  return group;
+}
+
+/** Memuat file .glb secara on-demand untuk target yang terdeteksi. */
+async function hydrateAnchorModel(entry, gltfLoader, texLoader, isStopped) {
+  if (entry.loadPromise) return entry.loadPromise;
+
+  entry.loadPromise = (async () => {
+    const { cfg, content } = entry;
+    try {
+      if (cfg.model) {
+        const gltf = await gltfLoader.loadAsync(cfg.model);
+        if (isStopped()) return;
+
+        gltf.scene.traverse((child) => {
+          if (child.isMesh && child.material) {
+            child.castShadow = false;
+            child.receiveShadow = false;
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            for (const mat of mats) {
+              if ('envMapIntensity' in mat) mat.envMapIntensity = 1.15;
+            }
+          }
+        });
+
+        const { stand, pivot, height } = fitModel(gltf.scene);
+        stand.scale.setScalar(0.0001);
+        content.add(stand);
+
+        let mixer = null;
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(gltf.scene);
+          for (const clip of gltf.animations) {
+            mixer.clipAction(clip).play();
+          }
         }
+
+        content.userData.mode = 'model';
+        content.userData.stand = stand;
+        content.userData.pivot = pivot;
+        content.userData.height = height;
+        content.userData.mixer = mixer;
+        content.userData.modelAppear = 0;
+        return;
       }
-    });
-    const { stand, pivot, height } = fitModel(gltf.scene);
+    } catch (err) {
+      console.warn(`Gagal memuat model ${cfg.model}, menggunakan kartu 3D fallback:`, err);
+    }
 
-    // Pedestal cincin emas tipis di permukaan kartu agar 3D terasa menyatu
-    const ringGeo = new THREE.RingGeometry(0.42, 0.46, 48);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xefbd77,
-      transparent: true,
-      opacity: 0.72,
-      side: THREE.DoubleSide
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.position.z = 0.005;
-
-    group.add(ring);
-    group.add(stand);
-    group.userData = { mode: 'model', pivot, ring, height };
-  } else {
-    // Fallback jika kartu belum punya file .glb: tampilkan kartu 3D melayang
-    const tex = await texLoader.loadAsync(`assets/cards/${cfg.slug}.png`).catch(() => null);
+    if (isStopped()) return;
+    // Fallback jika file .glb gagal dimuat: tampilkan kartu 3D melayang
+    const tex = await texLoader.loadAsync(cfg.front).catch(() => null);
+    if (isStopped()) return;
     if (tex) tex.colorSpace = THREE.SRGBColorSpace;
     const geo = new THREE.PlaneGeometry(0.84, 0.84 * CARD_ASPECT);
     const mat = new THREE.MeshBasicMaterial({
@@ -79,15 +131,16 @@ async function buildAnchorContent(cfg, gltfLoader, texLoader) {
     });
     const plane = new THREE.Mesh(geo, mat);
     plane.position.z = 0.14;
-    group.add(plane);
-    group.userData = { mode: 'plane', plane };
-  }
+    content.add(plane);
+    content.userData.mode = 'plane';
+    content.userData.plane = plane;
+  })();
 
-  return group;
+  return entry.loadPromise;
 }
 
 /**
- * Memulai sesi MindAR Image Tracking.
+ * Memulai sesi MindAR Image Tracking untuk seluruh 9 target kartu.
  * @param {object} opts
  * @param {HTMLElement} opts.container
  * @param {(slug: string) => void} opts.onFound
@@ -110,16 +163,20 @@ export async function startAR({ container, onFound, onLost }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
 
-  // Pencahayaan museum 3-titik agar detail pahatan batu andesit tampak tajam
-  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x163d39, 1.35));
+  // Pencahayaan museum 3-titik agar detail arca batu & karakter tampak tajam
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x163d39, 1.45));
 
-  const keyLight = new THREE.DirectionalLight(0xfff7e8, 1.85);
+  const keyLight = new THREE.DirectionalLight(0xfff7e8, 1.9);
   keyLight.position.set(1.2, 1.4, 2.2);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xefbd77, 0.85);
+  const rimLight = new THREE.DirectionalLight(0xefbd77, 0.9);
   rimLight.position.set(-1.5, -0.8, 1.0);
   scene.add(rimLight);
+
+  const fillLight = new THREE.DirectionalLight(0xd9f5ec, 0.55);
+  fillLight.position.set(0, -1.6, 1.5);
+  scene.add(fillLight);
 
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
@@ -129,7 +186,7 @@ export async function startAR({ container, onFound, onLost }) {
   let stopped = false;
   let userSpinOffset = 0;
 
-  // Sentuh/geser layar kamera untuk memutar manual model 3D artefak
+  // Sentuh/geser layar kamera untuk memutar manual model 3D
   let dragging = false;
   let lastX = 0;
   const onPointerDown = (e) => { dragging = true; lastX = e.clientX; };
@@ -145,15 +202,16 @@ export async function startAR({ container, onFound, onLost }) {
 
   for (const cfg of AR_TARGETS) {
     const anchor = mindar.addAnchor(cfg.index);
-    const content = await buildAnchorContent(cfg, gltfLoader, texLoader);
+    const content = createAnchorShell(cfg);
     content.scale.setScalar(0.0001);
     anchor.group.add(content);
 
-    const entry = { cfg, content, appear: 0, visible: false };
+    const entry = { cfg, content, appear: 0, visible: false, loadPromise: null };
     anchor.onTargetFound = () => {
       entry.visible = true;
       tracked = cfg.slug;
       onFound?.(cfg.slug);
+      hydrateAnchorModel(entry, gltfLoader, texLoader, () => stopped);
     };
     anchor.onTargetLost = () => {
       entry.visible = false;
@@ -199,11 +257,19 @@ export async function startAR({ container, onFound, onLost }) {
       e.content.scale.setScalar(s);
 
       const d = e.content.userData;
-      if (d.mode === 'model') {
+      if (d.ring) d.ring.rotation.z = -t * 0.4;
+      if (d.innerRing) {
+        const pulse = 1 + Math.sin(t * 3.2) * 0.06;
+        d.innerRing.scale.setScalar(pulse);
+      }
+
+      if (d.mode === 'model' && d.stand && d.pivot) {
+        d.modelAppear += (1 - d.modelAppear) * Math.min(1, dt * 7.5);
+        d.stand.scale.setScalar(Math.max(0.0001, d.modelAppear));
         d.pivot.rotation.y = t * 0.65 + userSpinOffset;
         e.content.position.z = Math.sin(t * 2.1) * 0.012;
-        if (d.ring) d.ring.rotation.z = -t * 0.35;
-      } else if (d.mode === 'plane') {
+        if (d.mixer) d.mixer.update(dt);
+      } else if (d.mode === 'plane' && d.plane) {
         d.plane.position.z = 0.14 + Math.sin(t * 2) * 0.02;
         d.plane.rotation.y = Math.sin(t * 1.2) * 0.12 + userSpinOffset * 0.5;
       }

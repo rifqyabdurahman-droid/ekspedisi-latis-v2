@@ -11,7 +11,7 @@
      #/scan/hasil/:slug    (Hasil Identifikasi Kartu)
    ========================================================= */
 
-import { ARTEFAK, KATEGORI, LANGKAH, AR_TARGETS, DEFAULT_RECENT_SEARCHES, bySlug } from './data.js';
+import { ARTEFAK, KATEGORI, LANGKAH, AR_TARGETS, DEFAULT_RECENT_SEARCHES, bySlug, arTargetBySlug } from './data.js';
 import { tiltable } from './tilt.js';
 
 const app = document.getElementById('app');
@@ -548,7 +548,7 @@ function viewKamera() {
       ar = await startAR({
         container: root.querySelector('#ar-stage'),
         onFound: (slug) => {
-          const item = bySlug(slug);
+          const item = arTargetBySlug(slug) || bySlug(slug);
           badgeText.textContent = item
             ? `${item.nama} terdeteksi · 3D AR aktif`
             : 'Kartu terdeteksi · 3D AR aktif';
@@ -622,34 +622,50 @@ function viewKamera() {
 }
 
 /* ============================================================
-   6. SCAN — REVEAL (4.6 dtk Figma Motion Sequence)
+   6. SCAN — REVEAL (4.6 dtk Figma Motion Sequence: 1484:24349)
+      Animasi gradient diagonal menyapu layar, burst sunburst +
+      orbit, putaran 3D kartu depan-belakang halus, aura emas,
+      kilau diagonal, dan bintang kemilau sesuai kartu yang di-scan.
    ============================================================ */
 function viewReveal({ slug }) {
-  const a = bySlug(slug) || bySlug(AR_TARGETS[0].slug);
+  const t = arTargetBySlug(slug) || AR_TARGETS[0];
 
   const root = el(`
-    <section class="view v-reveal" aria-label="Kartu ${esc(a.nama)} ditemukan">
-      ${sunburstMarkup()}
-      <div class="card-orbits" aria-hidden="true">
-        <img class="co-1" src="assets/icons/orbit-1.svg" alt="">
-        <img class="co-2" src="assets/icons/orbit-2.svg" alt="">
+    <section class="view v-reveal" data-theme="${esc(t.theme)}" aria-label="Kartu ${esc(t.nama)} ditemukan">
+      <div class="reveal-grad-sweep" aria-hidden="true"></div>
+      <div class="reveal-radial-fade" aria-hidden="true"></div>
+
+      <div class="reveal-burst-group" aria-hidden="true">
+        ${sunburstMarkup()}
+        <div class="card-orbits">
+          <img class="co-1" src="assets/icons/orbit-1.svg" alt="">
+          <img class="co-2" src="assets/icons/orbit-2.svg" alt="">
+        </div>
       </div>
 
       <div class="reveal-stage">
-        <div class="reveal-card-3d">
-          <div class="reveal-aura"></div>
-          <img class="face front" src="assets/cards/${a.slug}.png" alt="Kartu ${esc(a.nama)}" draggable="false">
-          <img class="face back" src="assets/detail/card-back.png" alt="" draggable="false">
-          <div class="reveal-shine"></div>
-          <img class="reveal-star" src="assets/icons/star-reveal.svg" alt="" aria-hidden="true">
+        <div class="reveal-card-scale">
+          <div class="reveal-card-spin">
+            <div class="reveal-aura"></div>
+            <div class="reveal-aura-pulse"></div>
+            <img class="face front" src="${esc(t.front)}" alt="Kartu ${esc(t.nama)}" draggable="false">
+            <img class="face back" src="${esc(t.back)}" alt="Bagian belakang kartu ${esc(t.nama)}" draggable="false">
+            <div class="reveal-shine">
+              <div class="reveal-shine-bar"></div>
+            </div>
+            <div class="reveal-stars" aria-hidden="true">
+              <img class="star-outer" src="assets/icons/star-reveal-outer.svg" alt="">
+              <img class="star-inner" src="assets/icons/star-reveal-inner.svg" alt="">
+            </div>
+          </div>
         </div>
       </div>
     </section>
   `);
 
-  // Figma prototype: AFTER_TIMEOUT 4.6s -> Scan Hasil (bisa juga ketuk untuk lanjut cepat)
-  const timer = setTimeout(() => go(`#/scan/hasil/${a.slug}`), 4600);
-  root.addEventListener('click', () => go(`#/scan/hasil/${a.slug}`));
+  // Figma prototype: AFTER_DELAY 4.6s -> Scan Hasil (ketuk untuk lanjut cepat)
+  const timer = setTimeout(() => go(`#/scan/hasil/${t.slug}`), 4600);
+  root.addEventListener('click', () => go(`#/scan/hasil/${t.slug}`));
 
   return {
     el: root,
@@ -659,38 +675,68 @@ function viewReveal({ slug }) {
 }
 
 /* ============================================================
-   7. SCAN — HASIL IDENTIFIKASI (1472:12205)
+   7. SCAN — HASIL IDENTIFIKASI (1484:24220)
+      Hanya menampilkan kartu 3D interaktif (geser/ketuk untuk
+      memutar & membalik depan-belakang), TIDAK berpindah ke
+      halaman Detail Kartu saat diklik.
    ============================================================ */
 function viewHasil({ slug }) {
-  const a = bySlug(slug);
-  if (!a) { go('#/scan'); return viewTips(); }
+  const t = arTargetBySlug(slug) || AR_TARGETS[0];
 
   const root = el(`
-    <section class="view v-hasil" aria-label="Hasil scan ${esc(a.nama)}">
+    <section class="view v-hasil" data-theme="${esc(t.theme)}" aria-label="Hasil scan ${esc(t.nama)}">
       ${sunburstMarkup()}
       <button class="round-btn close-btn" data-go="#/koleksi" aria-label="Tutup">
         <img src="assets/icons/close.svg" alt="">
       </button>
 
-      <h1>${esc(a.nama)}</h1>
-      <p class="h-sub">Kartu Artefak · ${a.poin} Poin</p>
-
-      <div class="hasil-card-wrap">
-        <div class="card-orbits" aria-hidden="true">
-          <img class="co-1" src="assets/icons/orbit-1.svg" alt="">
-          <img class="co-2" src="assets/icons/orbit-2.svg" alt="">
-        </div>
-        <a class="hasil-card" href="#/artefak/${a.slug}" aria-label="Lihat detail ${esc(a.nama)}">
-          <img src="assets/cards/${a.slug}.png" alt="Kartu ${esc(a.nama)}" draggable="false">
-        </a>
+      <div class="hasil-head">
+        <h1>${esc(t.nama)}</h1>
+        <p class="h-sub">${esc(t.subjudul)}</p>
       </div>
-      <p class="hasil-hint">Ketuk kartu untuk melihat detail sejarah</p>
+
+      <div class="hasil-card-area">
+        <div class="hasil-dash left" aria-hidden="true">
+          <span class="dash-bar b1"></span>
+          <span class="dash-bar b2"></span>
+        </div>
+
+        <div class="hasil-card-wrap">
+          <div class="card-orbits" aria-hidden="true">
+            <img class="co-1" src="assets/icons/orbit-1.svg" alt="">
+            <img class="co-2" src="assets/icons/orbit-2.svg" alt="">
+          </div>
+          <div class="hasil-card" role="button" tabindex="0" aria-label="Putar kartu 3D ${esc(t.nama)}" title="Geser atau ketuk untuk memutar kartu 3D">
+            <div class="flip">
+              <div class="flip-in">
+                <img class="face front" src="${esc(t.front)}" alt="Kartu ${esc(t.nama)}" draggable="false">
+                <img class="face back" src="${esc(t.back)}" alt="Bagian belakang kartu ${esc(t.nama)}" draggable="false">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hasil-dash right" aria-hidden="true">
+          <span class="dash-bar b1"></span>
+          <span class="dash-bar b2"></span>
+        </div>
+      </div>
 
       <button class="btn-rust" data-go="#/scan/kamera">Scan Kartu Lain</button>
     </section>
   `);
 
-  const stopTilt = tiltable(root.querySelector('.hasil-card'), { max: 20 });
+  const cardEl = root.querySelector('.hasil-card');
+  const flipEl = root.querySelector('.flip-in');
+  const stopTilt = tiltable(cardEl, { max: 24, flippable: true, flipEl, lockTouch: true });
+
+  cardEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      flipEl.classList.toggle('is-back');
+    }
+  });
+
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
     if (b) go(b.dataset.go);

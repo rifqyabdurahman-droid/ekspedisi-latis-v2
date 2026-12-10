@@ -1167,26 +1167,99 @@ h1, h2, h3, p { margin: 0; }
 .btn-dark:active { transform: scale(0.98); }
 
 /* ============================================================
-   SCAN — REVEAL (4.6s Figma Motion Cohort) & HASIL (2.01s Loop)
+   SCAN — REVEAL (4.6s Figma Motion Cohort: 1484:24349)
+   & HASIL (3.0s Loop: 1484:24220)
    ============================================================ */
-.v-reveal, .v-hasil {
-  background: radial-gradient(ellipse 100% 75% at 50% 37%, #2a7561 0%, #1d5a4d 18%, #103f39 36%, #071f23 72%);
-}
 .v-reveal {
+  background: #071f23;
   display: grid;
   place-items: center;
   cursor: pointer;
+  overflow: hidden;
+}
+.v-hasil {
+  background: radial-gradient(ellipse 100% 75% at 50% 37%, #2a7561 0%, #1d5a4d 15%, #103f39 30%, #071f23 68%);
+  overflow: hidden;
+}
+
+/* Exact Figma 1484:24350: Animated blurred diagonal gradient sweep (responsive across all phone screens) */
+.reveal-grad-sweep {
+  position: absolute;
+  left: -10%;
+  bottom: -10%;
+  width: 440%;
+  height: 205%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(90px);
+  background-image: linear-gradient(
+    47.54deg,
+    rgb(7, 31, 35) 4.13%,
+    rgb(16, 63, 57) 10.84%,
+    rgb(11, 43, 38) 18.88%,
+    rgb(16, 104, 80) 25.80%,
+    rgb(217, 233, 41) 35.94%,
+    rgb(20, 101, 82) 44.69%,
+    rgb(225, 253, 205) 55.29%,
+    rgb(20, 101, 82) 70.50%,
+    rgb(7, 31, 35) 85.71%,
+    rgb(16, 63, 57) 100%
+  );
+  will-change: transform;
+  animation: kf_reveal_grad_sweep 4.6s linear both;
+}
+@keyframes kf_reveal_grad_sweep {
+  0% { transform: translate3d(0%, 0%, 0); }
+  65.252% { transform: translate3d(-72.7%, 41.5%, 0); }
+  100% { transform: translate3d(-72.7%, 41.5%, 0); }
+}
+
+/* Exact Figma 1484:24351: Radial dark teal backdrop smooth fade-in */
+.reveal-radial-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 100% 75% at 50% 37%, #2a7561 0%, #1d5a4d 15%, #103f39 30%, #071f23 68%);
+  will-change: opacity;
+  animation: kf_reveal_radial_in 4.6s linear both;
+}
+@keyframes kf_reveal_radial_in {
+  0%, 60.091% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); opacity: 0; }
+  96.609%, 100% { opacity: 1; }
+}
+
+/* Exact Figma 1484:24352: Expanding sunburst + gold orbits group */
+.reveal-burst-group {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  animation: kf_reveal_burst_scale 4.6s linear both;
+}
+@keyframes kf_reveal_burst_scale {
+  0%, 21.706% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); transform: scale(0.04); }
+  41.24%, 100% { transform: scale(1); }
 }
 
 /* Radiant SVG sunburst rays with Figma path-trim keyframes */
 .sunburst-svg {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: 1100px;
-  height: 1100px;
+  top: 50%;
+  width: 1180px;
+  height: 1180px;
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+.v-reveal .sunburst-svg {
+  animation: kf_reveal_sunburst_vis 4.6s linear both;
+}
+@keyframes kf_reveal_sunburst_vis {
+  0%, 23.837% { opacity: 0; }
+  24.2%, 100% { opacity: 1; }
 }
 .v-reveal .sunburst-svg line {
   stroke: rgba(130, 195, 178, 0.16);
@@ -1195,23 +1268,24 @@ h1, h2, h3, p { margin: 0; }
   animation: kf_reveal_ray 4.6s linear both;
 }
 @keyframes kf_reveal_ray {
-  0% { stroke-dasharray: 0 1; stroke-dashoffset: -1; opacity: 0; }
-  33% { animation-timing-function: ease-in; stroke-dasharray: 0 1; stroke-dashoffset: -1; opacity: 0; }
-  55% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-  77% { animation-timing-function: linear; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-  98% { stroke-dasharray: 0 1; stroke-dashoffset: 0; opacity: 0; }
-  100% { stroke-dasharray: 0 1; stroke-dashoffset: 0; opacity: 0; }
+  0%, 33.385% { animation-timing-function: ease-in; stroke-dasharray: 0 1; stroke-dashoffset: -1; opacity: 0; }
+  55.128% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
+  76.848% { animation-timing-function: ease-out; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
+  98.546%, 100% { stroke-dasharray: 0 1; stroke-dashoffset: 0; opacity: 0; }
 }
 
+/* Exact Figma 1484:24220: 3.0s smooth looping path-trim sunburst */
 .v-hasil .sunburst-svg line {
-  stroke: rgba(130, 195, 178, 0.15);
+  stroke: rgba(130, 195, 178, 0.16);
   stroke-width: 15;
   stroke-linecap: round;
-  animation: kf_hasil_ray 2.01s ease-in-out infinite alternate;
+  animation: kf_hasil_ray_trim 2.9995s linear infinite;
 }
-@keyframes kf_hasil_ray {
-  0% { opacity: 0.45; }
-  100% { opacity: 1; }
+@keyframes kf_hasil_ray_trim {
+  0% { animation-timing-function: ease-in; stroke-dasharray: 0 1; stroke-dashoffset: -1; opacity: 0; }
+  33.345% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
+  66.654% { animation-timing-function: ease-out; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
+  99.929%, 100% { stroke-dasharray: 0 1; stroke-dashoffset: 0; opacity: 0; }
 }
 
 /* Gold orbital loops behind reveal & hasil cards */
@@ -1219,8 +1293,8 @@ h1, h2, h3, p { margin: 0; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 360px;
-  height: 360px;
+  width: 365px;
+  height: 365px;
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 1;
@@ -1232,145 +1306,289 @@ h1, h2, h3, p { margin: 0; }
   height: 100%;
   object-fit: contain;
 }
-.card-orbits .co-1 {
+.v-reveal .card-orbits .co-1 {
   transform: rotate(var(--rotate-transform, 0rad));
   transform-origin: 50% 50%;
-  animation: kf_orbit_r1 2.01s linear infinite;
+  animation: kf_reveal_orbit1 4.6s linear both;
 }
-.card-orbits .co-2 {
+.v-reveal .card-orbits .co-2 {
   transform: translate(50%, 50%) matrix(0.866025, 0.5, -0.5, 0.866025, 0, 0) rotate(calc(var(--motion-rotate, 0) * 1rad)) matrix(0.866025, -0.5, 0.5, 0.866025, 0, 0) translate(-50%, -50%);
   transform-origin: 0 0;
-  animation: kf_orbit_r2 2.01s linear infinite;
+  animation: kf_reveal_orbit2 4.6s linear both;
+}
+@keyframes kf_reveal_orbit1 {
+  0%, 43.35% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --rotate-transform: 0rad; }
+  65.057% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --rotate-transform: -1.570796rad; }
+  86.829%, 100% { --rotate-transform: -3.141593rad; }
+}
+@keyframes kf_reveal_orbit2 {
+  0%, 43.35% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --motion-rotate: 0; }
+  65.002% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --motion-rotate: -1.832596; }
+  86.829%, 100% { --motion-rotate: 0; }
 }
 
+.v-hasil .card-orbits .co-1 {
+  transform: rotate(var(--rotate-transform, 0rad));
+  transform-origin: 50% 50%;
+  animation: kf_hasil_orbit1 2.9995s linear infinite;
+}
+.v-hasil .card-orbits .co-2 {
+  transform: translate(50%, 50%) matrix(0.866025, 0.5, -0.5, 0.866025, 0, 0) rotate(calc(var(--motion-rotate, 0) * 1rad)) matrix(0.866025, -0.5, 0.5, 0.866025, 0, 0) translate(-50%, -50%);
+  transform-origin: 0 0;
+  animation: kf_hasil_orbit2 2.9995s linear infinite;
+}
+@keyframes kf_hasil_orbit1 {
+  0% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --rotate-transform: 0rad; }
+  26.654% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --rotate-transform: -1.570796rad; }
+  49.892% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --rotate-transform: -3.141593rad; }
+  73.362% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --rotate-transform: -1.570796rad; }
+  100% { --rotate-transform: 0rad; }
+}
+@keyframes kf_hasil_orbit2 {
+  0% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --motion-rotate: 0; }
+  26.654% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --motion-rotate: -1.832596; }
+  49.892% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --motion-rotate: 0; }
+  73.362% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); --motion-rotate: -1.832596; }
+  100% { --motion-rotate: 0; }
+}
+
+/* Exact Figma 1484:24383: Decoupled 3D Scale + Smooth Cubic-Bezier Spin */
 .reveal-stage {
   position: relative;
-  width: min(238px, 60vw);
-  aspect-ratio: 215 / 299;
-  perspective: 1000px;
-  z-index: 3;
+  width: min(238px, 56vw);
+  aspect-ratio: 238.474 / 331;
+  perspective: 1100px;
+  z-index: 4;
 }
-.reveal-card-3d {
+.reveal-card-scale {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: kf_reveal_card_scale 4.6s linear both;
+}
+@keyframes kf_reveal_card_scale {
+  0% { animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); transform: scale(1); }
+  5.538% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); transform: scale(1.113); }
+  54.374% { animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transform: scale(1.113); }
+  65.162%, 100% { transform: scale(1); }
+}
+
+.reveal-card-spin {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: kf_reveal_spin 4.6s linear both;
+  will-change: transform;
+  animation: kf_reveal_card_spin 4.6s linear both;
 }
-@keyframes kf_reveal_spin {
-  0% { transform: scale(0.95) rotateY(0deg); }
-  5.5% { transform: scale(1.113) rotateY(0deg); }
-  23.8% { transform: scale(1.113) rotateY(180deg); }
-  47.8% { transform: scale(1.113) rotateY(360deg); }
-  65.2% { transform: scale(1) rotateY(360deg); }
-  100% { transform: scale(1) rotateY(360deg); }
+@keyframes kf_reveal_card_spin {
+  0%, 5.598% { animation-timing-function: cubic-bezier(0.65, 0.05, 0.85, 0.35); transform: rotateY(0deg); }
+  23.837% { animation-timing-function: cubic-bezier(0.06, 0.72, 0.24, 1); transform: rotateY(180deg); }
+  47.818%, 100% { transform: rotateY(360deg); }
 }
 
+/* Dual golden aura layers matching Figma image 76 2 + Rectangle 43560 */
 .reveal-aura {
   position: absolute;
-  inset: -8px;
+  inset: -4px;
   border-radius: 16px;
-  box-shadow: 0 0 36px 8px rgba(248, 214, 72, 0.65);
+  background: #ffe98c;
+  filter: blur(14px);
   pointer-events: none;
+  transform: translateZ(-2px);
+  will-change: opacity, transform;
   animation: kf_reveal_aura 4.6s linear both;
 }
 @keyframes kf_reveal_aura {
-  0%, 32% { opacity: 0; }
-  40%, 62% { opacity: 1; }
-  75%, 100% { opacity: 0.35; }
+  0%, 32.59% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); opacity: 0; transform: translateZ(-2px) scale(0.95); }
+  35.85% { animation-timing-function: ease-in; opacity: 0.35; transform: translateZ(-2px) scale(1); }
+  39.92% { animation-timing-function: ease-out; opacity: 0.95; transform: translateZ(-2px) scale(1.066); }
+  62.77% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); opacity: 0.9; transform: translateZ(-2px) scale(1.02); }
+  65.06%, 100% { opacity: 0; transform: translateZ(-2px) scale(0.96); }
 }
 
-.reveal-card-3d .face {
+.reveal-aura-pulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: 15px;
+  background: #ffe98c;
+  filter: blur(11px);
+  pointer-events: none;
+  transform: translateZ(-1px);
+  will-change: opacity, transform;
+  animation: kf_reveal_aura_pulse 4.6s linear both;
+}
+@keyframes kf_reveal_aura_pulse {
+  0%, 41.31% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); opacity: 0; transform: translateZ(-1px) scale(1); }
+  43.49% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); opacity: 0.85; transform: translateZ(-1px) scale(1.07); }
+  49.98%, 100% { opacity: 0; transform: translateZ(-1px) scale(1); }
+}
+
+.reveal-card-spin .face {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  border-radius: 14px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
   object-fit: cover;
 }
-.reveal-card-3d .face.back { transform: rotateY(180deg); }
+.reveal-card-spin .face.front { transform: translateZ(1px); }
+.reveal-card-spin .face.back { transform: rotateY(180deg) translateZ(1px); }
 
+/* Exact Figma diagonal golden light sheen masked inside card */
 .reveal-shine {
   position: absolute;
   inset: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
   pointer-events: none;
+  transform: translateZ(2px);
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.reveal-shine::after {
-  content: '';
+.reveal-shine-bar {
   position: absolute;
-  top: -20%;
-  bottom: -20%;
-  width: 48%;
-  left: -75%;
-  background: linear-gradient(105deg, transparent 0%, rgba(248, 214, 72, 0.72) 50%, transparent 100%);
-  transform: skewX(-16deg);
-  animation: kf_reveal_sheen 4.6s ease-in both;
+  left: -120px;
+  top: 145px;
+  width: 92px;
+  height: 360px;
+  background: rgba(248, 214, 72, 0.72);
+  filter: blur(28px);
+  will-change: transform, opacity;
+  animation: kf_reveal_sheen_bar 4.6s linear both;
 }
-@keyframes kf_reveal_sheen {
-  0%, 34% { left: -75%; opacity: 0; }
-  36% { opacity: 1; }
-  46% { left: 135%; opacity: 1; }
-  47%, 100% { left: 135%; opacity: 0; }
+@keyframes kf_reveal_sheen_bar {
+  0%, 34.76% { animation-timing-function: ease-in; opacity: 0; transform: translate3d(0, 0, 0) rotate(-24deg); }
+  36.52% { animation-timing-function: linear; opacity: 0.9; transform: translate3d(70px, -170px, 0) rotate(-32deg); }
+  40.00% { animation-timing-function: ease-out; opacity: 1; transform: translate3d(195px, -310px, 0) rotate(-34deg); }
+  43.48% { opacity: 0.85; transform: translate3d(285px, -445px, 0) rotate(-34deg); }
+  45%, 100% { opacity: 0; transform: translate3d(310px, -480px, 0) rotate(-34deg); }
 }
 
-.reveal-star {
+/* Exact Figma dual glowing stars gliding along top edge of card */
+.reveal-stars {
   position: absolute;
-  left: 6px;
-  top: -12px;
-  width: 28px;
-  height: 28px;
-  z-index: 5;
+  left: 9px;
+  top: -15px;
+  width: 32px;
+  height: 32px;
+  z-index: 6;
   pointer-events: none;
-  filter: drop-shadow(0 0 10px rgba(248, 214, 72, 0.95));
-  animation: kf_reveal_star 4.6s ease-in both;
+  transform: translateZ(4px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: kf_reveal_stars 4.6s linear both;
 }
-@keyframes kf_reveal_star {
-  0%, 33% { opacity: 0; transform: translateX(0) scale(0.8); }
-  35% { opacity: 1; transform: translateX(0) scale(1); }
-  44% { opacity: 1; transform: translateX(205px) scale(2.1); }
-  56% { opacity: 0.9; transform: translateX(205px) scale(1.8); }
-  66%, 100% { opacity: 0; transform: translateX(205px) scale(0.6); }
+.reveal-stars .star-outer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px rgba(248, 214, 72, 0.9));
+}
+.reveal-stars .star-inner {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+}
+@keyframes kf_reveal_stars {
+  0%, 33.93% { animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); opacity: 0; transform: translateZ(4px) translate3d(0, 0, 0) scale(0.8); }
+  34.79% { animation-timing-function: ease-in; opacity: 1; transform: translateZ(4px) translate3d(0, 0, 0) scale(1); }
+  43.48% { animation-timing-function: linear; opacity: 1; transform: translateZ(4px) translate3d(216px, 3px, 0) scale(2.45); }
+  51.59% { animation-timing-function: ease-out; opacity: 0.95; transform: translateZ(4px) translate3d(216px, 3px, 0) scale(2.3); }
+  65.06%, 100% { opacity: 0; transform: translateZ(4px) translate3d(216px, 3px, 0) scale(1.2); }
 }
 
-/* Scan Hasil (1472:12205) */
+/* ============================================================
+   SCAN — HASIL IDENTIFIKASI (1484:24220 — 3D Card Only)
+   ============================================================ */
 .v-hasil {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: calc(var(--safe-t) + 92px);
+  justify-content: center;
+  padding: calc(var(--safe-t) + 56px) 0 calc(var(--safe-b) + 96px);
   text-align: center;
 }
 .v-hasil .close-btn {
   position: absolute;
   z-index: 10;
-  top: calc(var(--safe-t) + 20px);
+  top: calc(var(--safe-t) + 22px);
   right: 22px;
 }
-.v-hasil h1 {
+.hasil-head {
   position: relative;
-  z-index: 3;
+  z-index: 4;
+  margin-bottom: 34px;
+}
+.v-hasil h1 {
   font: 400 32px/1.15 var(--serif);
   color: #fff;
   padding: 0 20px;
 }
 .h-sub {
+  font: 400 15px/1.35 var(--sans);
+  color: #e9efec;
+  margin-top: 6px;
+}
+
+/* 3D Card + Left/Right Animated Dash Swipe Indicators */
+.hasil-card-area {
   position: relative;
   z-index: 3;
-  font: 400 14px/1.35 var(--sans);
-  color: #e9efec;
-  margin: 6px 0 36px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
 }
+
+.hasil-dash {
+  position: relative;
+  width: 46px;
+  height: 25px;
+  opacity: 0.72;
+  overflow: hidden;
+  flex: none;
+  pointer-events: none;
+  -webkit-mask: url(../assets/icons/dash-chevron.svg) center / contain no-repeat;
+  mask: url(../assets/icons/dash-chevron.svg) center / contain no-repeat;
+}
+.hasil-dash.left { transform: rotate(180deg); }
+.hasil-dash .dash-bar {
+  position: absolute;
+  inset: -4% -6% -2% -32%;
+  background: #fff;
+  will-change: transform;
+}
+.hasil-dash .dash-bar.b1 {
+  animation: kf_dash_b1 2.9995s linear infinite;
+}
+.hasil-dash .dash-bar.b2 {
+  animation: kf_dash_b2 2.9995s linear infinite;
+}
+@keyframes kf_dash_b1 {
+  0% { animation-timing-function: ease-in; transform: translateX(-112px); }
+  50.003% { transform: translateX(108px); }
+  50.032%, 100% { transform: translateX(111px); }
+}
+@keyframes kf_dash_b2 {
+  0%, 50.003% { animation-timing-function: ease-in; transform: translateX(-112px); }
+  100% { transform: translateX(108px); }
+}
+
 .hasil-card-wrap {
   position: relative;
   z-index: 3;
-  width: min(238px, 60vw);
-  aspect-ratio: 215 / 299;
+  width: min(238px, 56vw);
+  aspect-ratio: 238.474 / 331;
 }
 .hasil-card {
   position: relative;
@@ -1378,28 +1596,44 @@ h1, h2, h3, p { margin: 0; }
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 12px;
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  perspective: 1000px;
+  cursor: grab;
+  outline: none;
   animation: hasilPop 0.55s var(--ease-dot) both;
 }
-.hasil-card img {
+.hasil-card:active { cursor: grabbing; }
+.hasil-card .flip {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.hasil-card .flip-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-flip);
+}
+.hasil-card .flip-in.is-back { transform: rotateY(180deg); }
+.hasil-card .face {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
   display: block;
 }
+.hasil-card .face.back { transform: rotateY(180deg); }
+
 @keyframes hasilPop {
-  from { opacity: 0; transform: scale(0.88); }
+  from { opacity: 0; transform: scale(0.92); }
   to { opacity: 1; transform: scale(1); }
 }
-.hasil-hint {
-  position: relative;
-  z-index: 3;
-  margin-top: 16px;
-  font: 400 11px/16px var(--sans);
-  color: rgba(232, 238, 233, 0.72);
-}
+
 .v-hasil .btn-rust {
   position: absolute;
   z-index: 6;

@@ -6,7 +6,7 @@
      0.6s cubic-bezier(1, -0.697, 0, 1.779) sesuai prototype Figma)
    ========================================================= */
 
-export function tiltable(el, { max = 20, flippable = false, flipEl = null } = {}) {
+export function tiltable(el, { max = 20, flippable = false, flipEl = null, lockTouch = false } = {}) {
   let startX = 0;
   let startY = 0;
   let active = false;
@@ -15,7 +15,7 @@ export function tiltable(el, { max = 20, flippable = false, flipEl = null } = {}
 
   const applyTilt = (rx, ry, ms) => {
     el.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none';
-    el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    el.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
   };
 
   const down = (e) => {
@@ -35,17 +35,17 @@ export function tiltable(el, { max = 20, flippable = false, flipEl = null } = {}
     lastDx = dx;
     if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
     const clamp = (v) => Math.max(-max, Math.min(max, v));
-    applyTilt(clamp(-dy * 0.16), clamp(dx * 0.18), 0);
+    applyTilt(clamp(-dy * 0.16), clamp(dx * 0.2), 0);
   };
 
   const up = (e) => {
     if (!active) return;
     active = false;
     try { el.releasePointerCapture?.(e.pointerId); } catch (_) {}
-    applyTilt(0, 0, 350);
+    applyTilt(0, 0, 380);
 
-    // Figma prototype ON_DRAG: flip kartu depan <-> belakang jika geser horizontal > 65px
-    if (flippable && flipEl && Math.abs(lastDx) > 65) {
+    // Figma prototype ON_DRAG: flip kartu depan <-> belakang jika geser horizontal > 55px
+    if (flippable && flipEl && Math.abs(lastDx) > 55) {
       flipEl.classList.toggle('is-back');
     }
   };
@@ -61,7 +61,7 @@ export function tiltable(el, { max = 20, flippable = false, flipEl = null } = {}
     }
   };
 
-  el.style.touchAction = 'pan-y';
+  el.style.touchAction = lockTouch ? 'none' : 'pan-y';
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', up);
