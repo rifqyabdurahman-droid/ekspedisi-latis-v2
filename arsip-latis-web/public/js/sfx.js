@@ -14,7 +14,7 @@
    ========================================================= */
 
 const FILES = {
-  reveal: 'assets/sfx/reveal.mp3',
+  reveal: 'assets/sfx/reveal.mp3?v=2',
   hasil: 'assets/sfx/hasil.mp3',
   lock: 'assets/sfx/lock.mp3',
   like: 'assets/sfx/like.mp3',
@@ -179,7 +179,7 @@ function playSfx(key, { volume = 0.85, rate = 1.0, delayMs = 0 } = {}) {
 
 /** Animasi Reveal Kartu (4.6 dtk): whoosh + sparkle cascade. */
 export function playCardReveal() {
-  return playSfx('reveal', { volume: 0.9, delayMs: 120 });
+  return playSfx('reveal', { volume: 0.9, delayMs: 0 });
 }
 
 /** Layar Hasil Identifikasi Kartu 3D tampil. */
