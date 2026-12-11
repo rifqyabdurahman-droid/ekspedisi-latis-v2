@@ -666,7 +666,6 @@ function viewReveal({ slug }) {
     <section class="view v-reveal" data-theme="${esc(t.theme)}" aria-label="Kartu ${esc(t.nama)} ditemukan">
       <div class="reveal-grad-sweep" aria-hidden="true"></div>
       <div class="reveal-radial-fade" aria-hidden="true"></div>
-      ${sunburstMarkup()}
 
       <div class="reveal-burst-group" aria-hidden="true">
         <div class="card-orbits">
