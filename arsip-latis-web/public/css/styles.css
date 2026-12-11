@@ -1182,7 +1182,7 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
 }
 
-/* Exact Figma 1484:24350: Animated blurred diagonal gradient sweep (responsive across all phone screens) */
+/* Exact Figma 1484:24350: Animated diagonal gradient sweep (GPU-friendly smooth stops) */
 .reveal-grad-sweep {
   position: absolute;
   left: -10%;
@@ -1191,7 +1191,6 @@ h1, h2, h3, p { margin: 0; }
   height: 205%;
   pointer-events: none;
   z-index: 0;
-  filter: blur(90px);
   background-image: linear-gradient(
     47.54deg,
     rgb(7, 31, 35) 4.13%,
@@ -1229,7 +1228,7 @@ h1, h2, h3, p { margin: 0; }
   96.609%, 100% { opacity: 1; }
 }
 
-/* Exact Figma 1484:24352: Expanding sunburst + gold orbits group */
+/* Exact Figma 1484:24352: Expanding gold orbits group */
 .reveal-burst-group {
   position: absolute;
   inset: 0;
@@ -1244,7 +1243,7 @@ h1, h2, h3, p { margin: 0; }
   41.24%, 100% { transform: scale(1); }
 }
 
-/* Radiant SVG sunburst rays with Figma path-trim keyframes */
+/* Static sunburst rays (animasi garis dimatikan agar mobile web tetap 60fps tanpa lag) */
 .sunburst-svg {
   position: absolute;
   left: 50%;
@@ -1253,39 +1252,12 @@ h1, h2, h3, p { margin: 0; }
   height: 1180px;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  z-index: 2;
 }
-.v-reveal .sunburst-svg {
-  animation: kf_reveal_sunburst_vis 4.6s linear both;
-}
-@keyframes kf_reveal_sunburst_vis {
-  0%, 23.837% { opacity: 0; }
-  24.2%, 100% { opacity: 1; }
-}
-.v-reveal .sunburst-svg line {
-  stroke: rgba(130, 195, 178, 0.16);
+.sunburst-svg line {
+  stroke: rgba(130, 195, 178, 0.14);
   stroke-width: 15;
   stroke-linecap: round;
-  animation: kf_reveal_ray 4.6s linear both;
-}
-@keyframes kf_reveal_ray {
-  0%, 33.385% { animation-timing-function: ease-in; stroke-dasharray: 0 1; stroke-dashoffset: -1; opacity: 0; }
-  55.128% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-  76.848% { animation-timing-function: ease-out; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-  98.546%, 100% { stroke-dasharray: 0 1; stroke-dashoffset: 0; opacity: 0; }
-}
-
-/* Exact Figma 1484:24220: 3.0s smooth looping path-trim sunburst */
-.v-hasil .sunburst-svg line {
-  stroke: rgba(130, 195, 178, 0.16);
-  stroke-width: 15;
-  stroke-linecap: round;
-  animation: kf_hasil_ray_trim 2.9995s linear infinite;
-}
-@keyframes kf_hasil_ray_trim {
-  0% { animation-timing-function: ease-in; stroke-dasharray: 0 1; stroke-dashoffset: -1; opacity: 0; }
-  33.345% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-  66.654% { animation-timing-function: ease-out; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 1; }
-  99.929%, 100% { stroke-dasharray: 0 1; stroke-dashoffset: 0; opacity: 0; }
 }
 
 /* Gold orbital loops behind reveal & hasil cards */
