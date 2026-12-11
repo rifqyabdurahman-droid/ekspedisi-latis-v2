@@ -1182,7 +1182,7 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
 }
 
-/* Exact Figma 1484:24350: Animated diagonal gradient sweep (GPU-friendly smooth stops) */
+/* Exact Figma 1484:24350: Animated blurred diagonal gradient sweep (responsive across all phone screens) */
 .reveal-grad-sweep {
   position: absolute;
   left: -10%;
@@ -1191,6 +1191,7 @@ h1, h2, h3, p { margin: 0; }
   height: 205%;
   pointer-events: none;
   z-index: 0;
+  filter: blur(90px);
   background-image: linear-gradient(
     47.54deg,
     rgb(7, 31, 35) 4.13%,
